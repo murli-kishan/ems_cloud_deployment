@@ -7,7 +7,7 @@ services:
       - mongo_data:/data/db
 
   backend:
-    image: harryp0tter/ems-backend:latest
+    image: harryp0tter/employee-management-backend:${IMAGE_TAG}
     restart: unless-stopped
     environment:
       PORT: 8000
@@ -17,12 +17,57 @@ services:
       - mongodb
 
   frontend:
-    image: harryp0tter/ems-frontend:latest
+    image: harryp0tter/employee-management-frontend:${IMAGE_TAG}
     restart: unless-stopped
     ports:
       - "5173:80"
     depends_on:
       - backend
 
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: node-exporter
+    restart: unless-stopped
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    container_name: cadvisor
+    restart: unless-stopped
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /dev/disk:/dev/disk:ro
+
+  prometheus:
+      image: prom/prometheus:v3.2.1
+      container_name: prometheus
+      restart: unless-stopped
+      volumes:
+        - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+        - prometheus_data:/prometheus
+      ports:
+        - "127.0.0.1:9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
 volumes:
   mongo_data:
+  prometheus_data:
+  grafana_data:
