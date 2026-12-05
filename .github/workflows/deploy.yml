@@ -1,0 +1,73 @@
+name: EMS CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    env:
+      IMAGE_TAG: gha-${{ github.run_number }}
+
+    steps:
+
+      # Step 1: Download application source code
+      - name: Download EMS source code
+        run: |
+          git clone --depth 1 --branch main \
+            https://github.com/murli-kishan/Employee-Management-System.git \
+            ems-source
+
+      # Step 2: Build backend image
+      - name: Build backend image
+        run: |
+          docker build -t harryp0tter/employee-management-backend:$IMAGE_TAG ./ems-source/server
+
+      # Step 3: Build frontend image
+      - name: Build frontend image
+        run: |
+          docker build -t harryp0tter/employee-management-frontend:$IMAGE_TAG ./ems-source/client
+
+      # Step 4: Login to Docker Hub
+      - name: Login to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+      # Step 5: Push images to Docker Hub
+      - name: Push images to Docker Hub
+        run: |
+          docker push harryp0tter/employee-management-backend:$IMAGE_TAG
+          docker push harryp0tter/employee-management-frontend:$IMAGE_TAG
+
+      # Step 6: Deploy application on EC2
+      - name: Deploy application on EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+
+        run: |
+          set -e
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key
+          chmod 600 ~/.ssh/ec2_key
+
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/ec2_key "$EC2_USER@$EC2_HOST" \
+            "cd ~/ems_cloud_deployment &&
+             export IMAGE_TAG='$IMAGE_TAG' &&
+             docker compose -f docker-compose.prod.yml pull backend frontend &&
+             docker compose -f docker-compose.prod.yml up -d --no-deps backend frontend &&
+             docker compose -f docker-compose.prod.yml ps backend frontend"
