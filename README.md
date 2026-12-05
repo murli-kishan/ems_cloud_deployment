@@ -1,66 +1,52 @@
-# EMS Deployment on AWS EC2
+# EMS – AWS Cloud Deployment
 
-This project deploys the Employee Management System on an AWS EC2 instance using Docker Compose.
+Deployed a MERN-based Employee Management System on AWS EC2 using Docker Compose, with automated CI/CD and infrastructure monitoring.
 
-I created a custom VPC, configured the required networking and security group, and deployed the application on an Ubuntu EC2 instance.
+### Tech Stack
+- **Cloud:** AWS EC2, VPC, Security Groups
+- **Containers:** Docker, Docker Compose
+- **CI/CD:** GitHub Actions
+- **Registry:** Docker Hub
+- **Web Server:** Nginx
+- **Monitoring:** Prometheus, Grafana, Node Exporter, cAdvisor
+- **Database:** MongoDB
 
-## Tools Used
+### Architecture
+- Single EC2 instance hosting the application and monitoring stack.
+- Docker Compose manages frontend, backend and MongoDB.
+- Nginx routes API requests to the backend.
+- Prometheus collects host and container metrics.
+- Grafana visualizes infrastructure performance.
 
-* AWS EC2, VPC and Security Groups
-* Docker and Docker Compose
-* Docker Hub
-* Nginx
-* MongoDB
+### CI/CD Pipeline
+GitHub Actions automates:
+1. Cloning application source code.
+2. Building frontend and backend Docker images.
+3. Pushing images to Docker Hub.
+4. Deploying updated images to EC2 through SSH and Docker Compose.
 
-## How It Works
+### Monitoring
+Grafana dashboards visualize:
+- EC2 CPU, memory and disk usage.
+- Docker container memory usage.
 
-1. Docker images are pulled from Docker Hub.
-2. Docker Compose starts the frontend, backend and MongoDB containers.
-3. Nginx forwards API requests to the backend.
-4. The backend connects to MongoDB using the Docker network.
-5. Users access the application through the EC2 instance.
+### Screenshots
 
-## What I Learned
+**Application**
 
-* Deploying a containerized application on EC2.
-* Configuring AWS networking and security groups.
-* Connecting containers through Docker Compose.
-* Fixing frontend API requests that incorrectly used `localhost`.
-* Using Nginx to forward API requests to the backend.
+![EMS Application](screenshots/application-running.png)
 
-## Project Status
+**Docker Containers**
 
-The deployment was tested on AWS EC2. The AWS resources have since been deleted to avoid ongoing costs.
+![Docker Containers](screenshots/Docker-containers.png)
 
-This project was a hands-on exercise in deploying an application on AWS.
+**AWS Infrastructure**
 
-## Screenshots
+![AWS VPC](screenshots/vpc-setup.png)
 
-### EC2 Instance
+### Original Application Credit
+Based on the original Employee Management System by [ShivankK26](https://github.com/ShivankK26).
 
-![AWS EC2 management console showing the instance.](screenshots/ec2-instance.png)
-
-### Employee Management System application
-
-![Employee Management System running in a web browser](screenshots/application-running.png)
+See [DECISIONS.md](DECISIONS.md) for architecture decisions and implementation challenges.
 
 
-### AWS Networking
-
-The public route table and subnet association.
-
-![AWS VPC console showing the public route table and its associated subnet.](screenshots/aws-public-route-table.png)
-
-### EC2 Docker Setup
-
-Docker installation and service status on the EC2 instance.
-
-![Ubuntu terminal on the EC2 instance displaying Docker setup and the status of the application containers in command-line output.](screenshots/Docker-containers.png)
-
-### Vpc setup
-
-![AWS VPC console displaying the virtual private cloud configuration for the EC2 deployment network within the cloud networking dashboard.](screenshots/vpc-setup.png)
-
-## Project Decisions
-
-See [DECISIONS.md](DECISIONS.md) for the problems encountered and the decisions made during deployment.
