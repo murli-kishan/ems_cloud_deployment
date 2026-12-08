@@ -1,6 +1,6 @@
-# EMS – AWS Cloud Deployment
+# GitHub Actions – AWS Deployment
 
-Deployed a MERN-based Employee Management System on AWS EC2 using Docker Compose, with automated CI/CD and infrastructure monitoring.
+Forked an existing MERN-based Employee Management System and implemented AWS deployment, Docker Compose orchestration, GitHub Actions CI/CD, and infrastructure monitoring using Prometheus and Grafana.
 
 ### Tech Stack
 - **Cloud:** AWS EC2, VPC, Security Groups
