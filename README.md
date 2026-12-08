@@ -19,6 +19,9 @@ Deployed a MERN-based Employee Management System on AWS EC2 using Docker Compose
 - Grafana visualizes infrastructure performance.
 
 ### CI/CD Pipeline
+
+![GitHub Actions successful deployment](screenshots/github-actions-success.png)
+
 GitHub Actions automates:
 1. Cloning application source code.
 2. Building frontend and backend Docker images.
@@ -26,11 +29,16 @@ GitHub Actions automates:
 4. Deploying updated images to EC2 through SSH and Docker Compose.
 
 ### Monitoring
+
+![Grafana monitoring dashboard](screenshots/grafana-dashboard.png)
+
+![Prometheus targets showing all services UP](screenshots/prometheus-targets.png)
+
 Grafana dashboards visualize:
 - EC2 CPU, memory and disk usage.
 - Docker container memory usage.
 
-### Screenshots
+### Additional Screenshots
 
 **Application**
 
